@@ -21,7 +21,7 @@ import (
 
 	"golang.org/x/net/context"
 
-	jwt "github.com/dgrijalva/jwt-go"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 )
 
@@ -115,16 +115,17 @@ func (t *Tokbox) jwtToken() (string, error) {
 
 	type TokboxClaims struct {
 		Ist string `json:"ist,omitempty"`
-		jwt.StandardClaims
+		jwt.RegisteredClaims
 	}
 
+	now := time.Now().UTC()
 	claims := TokboxClaims{
 		"project",
-		jwt.StandardClaims{
+		jwt.RegisteredClaims{
 			Issuer:    t.apiKey,
-			IssuedAt:  time.Now().UTC().Unix(),
-			ExpiresAt: time.Now().UTC().Unix() + (2 * 24 * 60 * 60), // 2 hours; //NB: The maximum allowed expiration time range is 5 minutes.
-			Id:        uuid.NewString(),
+			IssuedAt:  jwt.NewNumericDate(now),
+			ExpiresAt: jwt.NewNumericDate(now.Add(2 * 24 * time.Hour)), // 2 hours; //NB: The maximum allowed expiration time range is 5 minutes.
+			ID:        uuid.NewString(),
 		},
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
